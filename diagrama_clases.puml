@@ -1,0 +1,165 @@
+@startuml Diagrama de Clases - Sistema GIC
+
+' Configuración de estilo
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam class {
+    BackgroundColor #E8F4FD
+    BorderColor #2C5F88
+    ArrowColor #2C5F88
+    FontSize 12
+}
+
+' ============================================
+' MODELOS - Jerarquía de Clientes
+' ============================================
+
+package "modelos" {
+    
+    class Direccion {
+        + calle_num: str
+        + comuna: str
+        + ciudad: str
+        + pais: str
+        --
+        + __str__(): str
+    }
+    
+    abstract class Cliente {
+        - _id_cliente: int
+        + nombre: str
+        + email: str
+        - _telefono: str
+        + direccion: Direccion
+        --
+        + <<property>> id_cliente(): int
+        + <<property>> telefono(): str
+        + <<setter>> telefono(nuevo_tel: str)
+        + {abstract} mostrar_detalle(): str
+        + __str__(): str
+    }
+    
+    class ClienteRegular {
+        --
+        + mostrar_detalle(): str
+    }
+    
+    class ClientePremium {
+        + puntos: int
+        --
+        + mostrar_detalle(): str
+        + __str__(): str
+    }
+    
+    class ClienteCorporativo {
+        + ejecutivo: str
+        --
+        + mostrar_detalle(): str
+        + __str__(): str
+    }
+}
+
+' ============================================
+' SERVICIOS - Lógica de Negocio
+' ============================================
+
+package "servicios" {
+    
+    class Validador <<static>> {
+        --
+        + {static} validar_nombre(nombre: str): str
+        + {static} validar_email(email: str): str
+        + {static} validar_telefono(telefono: str): str
+        + {static} validar_puntos(puntos: str): int
+    }
+    
+    class GestorDatos <<static>> {
+        + {static} ARCHIVO: str = "datos_clientes.json"
+        --
+        + {static} guardar_clientes(lista_clientes: list)
+        + {static} cargar_clientes(): list
+    }
+    
+    class ExportadorCSV <<static>> {
+        --
+        + {static} exportar_clientes(lista_clientes: list, \n                                  nombre_archivo: str = None): str
+        + {static} exportar_por_tipo(lista_clientes: list, \n                                 tipo_clase: type, \n                                 nombre_archivo: str = None): str
+    }
+}
+
+' ============================================
+' EXCEPCIONES
+' ============================================
+
+package "excepciones" {
+    
+    class ValidationError {
+        + mensaje: str
+        + campo: str
+        --
+        + __str__(): str
+    }
+    
+    class ClienteNoEncontradoError {
+        + id_cliente: int
+        --
+        + __str__(): str
+    }
+    
+    class DatosPersistenciaError {
+        + mensaje: str
+        --
+        + __str__(): str
+    }
+}
+
+' ============================================
+' RELACIONES
+' ============================================
+
+' Herencia
+Cliente <|-- ClienteRegular : <<extends>>
+Cliente <|-- ClientePremium : <<extends>>
+Cliente <|-- ClienteCorporativo : <<extends>>
+
+' Composición (Cliente TIENE UNA Direccion)
+Cliente *-- Direccion : <<composed of>>
+
+' Dependencias de Servicios
+GestorDatos ..> Cliente : <<uses>>
+GestorDatos ..> ClienteRegular : <<creates>>
+GestorDatos ..> ClientePremium : <<creates>>
+GestorDatos ..> ClienteCorporativo : <<creates>>
+GestorDatos ..> Direccion : <<creates>>
+
+ExportadorCSV ..> Cliente : <<uses>>
+ExportadorCSV ..> ClientePremium : <<uses>>
+ExportadorCSV ..> ClienteCorporativo : <<uses>>
+
+Validador ..> ValidationError : <<throws>>
+GestorDatos ..> DatosPersistenciaError : <<throws>>
+
+' Notas explicativas
+note right of Cliente
+  Clase abstracta base (ABC)
+  Define el contrato que todas
+  las clases derivadas deben cumplir
+end note
+
+note right of ClientePremium
+  Cliente con sistema
+  de puntos acumulables
+end note
+
+note right of ClienteCorporativo
+  Cliente empresarial con
+  ejecutivo asignado
+end note
+
+note bottom of Direccion
+  Composición: Cliente
+  "tiene una" Dirección
+end note
+
+@enduml

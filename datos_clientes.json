@@ -1,0 +1,57 @@
+[
+    {
+        "id": 1,
+        "nombre": "SV Regular",
+        "email": "lkjsdf@sdf.cl",
+        "telefono": "+56998378437",
+        "tipo": "ClienteRegular",
+        "direccion": {
+            "calle_num": "alskdjfa 123",
+            "comuna": "CCP",
+            "ciudad": "Concep",
+            "pais": "Chile"
+        }
+    },
+    {
+        "id": 2,
+        "nombre": "SV Premium",
+        "email": "asdfs@sdf.cl",
+        "telefono": "+56998378431",
+        "tipo": "ClientePremium",
+        "direccion": {
+            "calle_num": "sdfa 1235",
+            "comuna": "Laja",
+            "ciudad": "Laja",
+            "pais": "Chile"
+        },
+        "puntos": 50
+    },
+    {
+        "id": 3,
+        "nombre": "SV Corpora",
+        "email": "sdfsdf@sdf.cl",
+        "telefono": "+569968378743",
+        "tipo": "ClienteCorporativo",
+        "direccion": {
+            "calle_num": "asdf 123",
+            "comuna": "Renga",
+            "ciudad": "Santiago",
+            "pais": "Chile"
+        },
+        "ejecutivo": "Nolberto"
+    },
+    {
+        "id": 4,
+        "nombre": "otro Prem",
+        "email": "sdferw@asd.com",
+        "telefono": "+569123456789",
+        "tipo": "ClientePremium",
+        "direccion": {
+            "calle_num": "lkasdf 454",
+            "comuna": "Alore",
+            "ciudad": "Bancgh",
+            "pais": "Crose"
+        },
+        "puntos": 100
+    }
+]

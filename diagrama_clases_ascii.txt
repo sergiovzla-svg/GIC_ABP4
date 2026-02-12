@@ -1,0 +1,152 @@
+================================================================================
+    DIAGRAMA DE CLASES UML - SISTEMA GIC (Versión ASCII)
+================================================================================
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                          PACKAGE: modelos                                   │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+        ┌──────────────────────────────────────────┐
+        │      <<abstract>> Cliente                │
+        ├──────────────────────────────────────────┤
+        │ - _id_cliente: int                       │
+        │ + nombre: str                            │
+        │ + email: str                             │
+        │ - _telefono: str                         │
+        │ + direccion: Direccion ◆────┐            │
+        ├──────────────────────────────┼───────────┤
+        │ + <<property>> id_cliente()  │           │
+        │ + <<property>> telefono()    │           │
+        │ + {abstract} mostrar_detalle()           │
+        │ + __str__()                  │           │
+        └──────────────────────────────┼───────────┘
+                       △               │
+         ┌─────────────┼─────────────┐ │
+         │             │             │ │
+         │             │             │ │
+    ┌────┴────┐  ┌─────┴──────┐  ┌──┴──┴────────┐     ┌─────────────────────┐
+    │ Cliente │  │  Cliente   │  │   Cliente    │     │    Direccion        │
+    │ Regular │  │  Premium   │  │ Corporativo  │ ◆───┤                     │
+    ├─────────┤  ├────────────┤  ├──────────────┤     ├─────────────────────┤
+    │         │  │+ puntos:   │  │+ ejecutivo:  │     │+ calle_num: str     │
+    │         │  │    int     │  │    str       │     │+ comuna: str        │
+    ├─────────┤  ├────────────┤  ├──────────────┤     │+ ciudad: str        │
+    │+ mostrar│  │+ mostrar   │  │+ mostrar     │     │+ pais: str          │
+    │  detalle│  │  detalle() │  │  detalle()   │     ├─────────────────────┤
+    │  ()     │  │+ __str__() │  │+ __str__()   │     │+ __str__()          │
+    └─────────┘  └────────────┘  └──────────────┘     └─────────────────────┘
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                         PACKAGE: servicios                                  │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────┐  ┌───────────────────────────────────────────┐
+│   <<static>> Validador       │  │      <<static>> GestorDatos               │
+├──────────────────────────────┤  ├───────────────────────────────────────────┤
+│                              │  │ + ARCHIVO = "datos_clientes.json"         │
+├──────────────────────────────┤  ├───────────────────────────────────────────┤
+│ + validar_nombre(str): str   │  │ + guardar_clientes(lista: list): void     │
+│ + validar_email(str): str    │  │ + cargar_clientes(): list                 │
+│ + validar_telefono(str): str │  │                                           │
+│ + validar_puntos(str): int   │  │  ┌──┐ <<uses>>                           │
+└──────────────────────────────┘  │  │  ▼                                     │
+         │                        │  │  Cliente, ClienteRegular,              │
+         │ <<throws>>             │  │  ClientePremium, ClienteCorporativo    │
+         ▼                        └──┴────────────────────────────────────────┘
+┌──────────────────────┐
+│  ValidationError     │        ┌────────────────────────────────────────────┐
+├──────────────────────┤        │   <<static>> ExportadorCSV                 │
+│ + mensaje: str       │        ├────────────────────────────────────────────┤
+│ + campo: str         │        │                                            │
+├──────────────────────┤        ├────────────────────────────────────────────┤
+│ + __str__()          │        │ + exportar_clientes(lista, nombre): str    │
+└──────────────────────┘        │ + exportar_por_tipo(lista, tipo,          │
+                                │                     nombre): str           │
+                                │                                            │
+                                │  ┌──┐ <<uses>>                            │
+                                │  │  ▼                                      │
+                                │  │  ClientePremium, ClienteCorporativo     │
+                                └──┴─────────────────────────────────────────┘
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        PACKAGE: excepciones                                 │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────┐  ┌─────────────────────────────────────────┐
+│  ClienteNoEncontradoError    │  │   DatosPersistenciaError                │
+├──────────────────────────────┤  ├─────────────────────────────────────────┤
+│ + id_cliente: int            │  │ + mensaje: str                          │
+├──────────────────────────────┤  ├─────────────────────────────────────────┤
+│ + __str__()                  │  │ + __str__()                             │
+└──────────────────────────────┘  └─────────────────────────────────────────┘
+
+
+================================================================================
+                              LEYENDA DE SÍMBOLOS
+================================================================================
+
+△       : Herencia (is-a)
+         Ejemplo: ClientePremium △─ Cliente (Premium ES-UN Cliente)
+
+◆       : Composición (has-a, pertenencia fuerte)
+         Ejemplo: Cliente ◆─ Direccion (Cliente TIENE-UNA Dirección)
+
+┄┄▷     : Dependencia (uses, throws)
+         Ejemplo: Validador ┄▷ ValidationError (Validador usa/lanza)
+
++       : Atributo/Método Público
+-       : Atributo/Método Privado
+
+{abstract}  : Método abstracto que debe ser implementado por subclases
+<<static>>  : Clase con métodos estáticos (no requiere instanciación)
+<<property>>: Propiedad Python (getter/setter)
+
+
+================================================================================
+                         RELACIONES PRINCIPALES
+================================================================================
+
+1. HERENCIA (Inheritance):
+   
+   Cliente (base abstracta)
+      ↑
+      ├── ClienteRegular      ← Implementa mostrar_detalle()
+      ├── ClientePremium      ← Agrega campo 'puntos'
+      └── ClienteCorporativo  ← Agrega campo 'ejecutivo'
+
+2. COMPOSICIÓN (Composition):
+   
+   Cliente ◆───── Direccion
+   
+   → Cliente CONTIENE una Dirección
+   → La Dirección no existe sin el Cliente
+
+3. DEPENDENCIAS (Dependencies):
+   
+   GestorDatos ┄┄▷ Cliente, ClienteRegular, ClientePremium, ClienteCorporativo
+                   (crea y gestiona instancias)
+   
+   ExportadorCSV ┄┄▷ ClientePremium, ClienteCorporativo
+                     (usa para verificar tipos)
+   
+   Validador ┄┄▷ ValidationError
+                 (lanza cuando la validación falla)
+   
+   GestorDatos ┄┄▷ DatosPersistenciaError
+                   (lanza cuando hay error de I/O)
+
+
+================================================================================
+                       CONCEPTOS POO IMPLEMENTADOS
+================================================================================
+
+✓ ABSTRACCIÓN:    Cliente es abstracta (ABC), define contrato
+✓ HERENCIA:       3 tipos heredan de Cliente
+✓ ENCAPSULAMIENTO: Atributos privados (_id_cliente, _telefono)
+✓ POLIMORFISMO:   mostrar_detalle() implementado diferente en cada tipo
+✓ COMPOSICIÓN:    Cliente tiene-una Dirección
+
+
+================================================================================
